@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Финансы</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="загрузка" class="экран-загрузки">
+  <div class="крутилка" aria-hidden="true"></div>
+  <p>Загружаю…</p>
+</div>
+
+<div id="ошибка" class="экран-ошибки" hidden>
+  <p id="текст-ошибки"></p>
+  <button type="button" class="кнопка" onclick="location.reload()">Попробовать снова</button>
+</div>
+
+<main id="приложение" hidden>
+
+  <header class="шапка">
+    <div class="сводка">
+      <span class="сводка-подпись">Доступно</span>
+      <strong id="доступно" class="сводка-сумма">—</strong>
+    </div>
+    <button type="button" id="кнопка-счетов" class="кнопка-иконка" aria-label="Счета">🏦</button>
+  </header>
+
+  <nav class="месяц-переключатель">
+    <button type="button" id="месяц-назад" class="кнопка-иконка" aria-label="Предыдущий месяц">‹</button>
+    <h1 id="название-месяца" class="название-месяца">—</h1>
+    <button type="button" id="месяц-вперёд" class="кнопка-иконка" aria-label="Следующий месяц">›</button>
+  </nav>
+
+  <div class="итоги-месяца">
+    <div class="итог итог-доход">
+      <span class="итог-подпись">Доходы</span>
+      <strong id="итог-доходы">—</strong>
+      <span id="итог-план-доходы" class="итог-план"></span>
+    </div>
+    <div class="итог итог-расход">
+      <span class="итог-подпись">Расходы</span>
+      <strong id="итог-расходы">—</strong>
+      <span id="итог-план-расходы" class="итог-план"></span>
+    </div>
+  </div>
+
+  <div class="дни-недели" aria-hidden="true">
+    <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span>
+    <span class="выходной">Сб</span><span class="выходной">Вс</span>
+  </div>
+
+  <div id="календарь" class="календарь"></div>
+
+  <button type="button" id="кнопка-добавить" class="кнопка-добавить" aria-label="Добавить операцию">+</button>
+</main>
+
+<!-- Карточка дня -->
+<div id="шторка-день" class="шторка" hidden>
+  <div class="шторка-фон" data-закрыть></div>
+  <section class="шторка-окно" role="dialog" aria-labelledby="день-заголовок">
+    <div class="шторка-ручка" aria-hidden="true"></div>
+    <h2 id="день-заголовок" class="шторка-заголовок">—</h2>
+    <div id="день-операции" class="список-операций"></div>
+    <button type="button" id="день-добавить" class="кнопка кнопка-широкая">Добавить операцию</button>
+  </section>
+</div>
+
+<!-- Форма операции -->
+<div id="шторка-форма" class="шторка" hidden>
+  <div class="шторка-фон" data-закрыть></div>
+  <section class="шторка-окно" role="dialog" aria-labelledby="форма-заголовок">
+    <div class="шторка-ручка" aria-hidden="true"></div>
+    <h2 id="форма-заголовок" class="шторка-заголовок">Новая операция</h2>
+
+    <div class="переключатель-типа" role="tablist">
+      <button type="button" class="тип-кнопка активна" data-тип="расход" role="tab">Расход</button>
+      <button type="button" class="тип-кнопка" data-тип="доход" role="tab">Доход</button>
+      <button type="button" class="тип-кнопка" data-тип="перевод" role="tab">Перевод</button>
+    </div>
+
+    <form id="форма" novalidate>
+      <label class="поле">
+        <span class="поле-подпись">Сумма</span>
+        <input type="text" inputmode="decimal" id="поле-сумма" class="поле-ввод поле-сумма"
+               placeholder="0" autocomplete="off" required>
+      </label>
+
+      <label class="поле" id="обёртка-категория">
+        <span class="поле-подпись">Категория</span>
+        <select id="поле-категория" class="поле-ввод"></select>
+      </label>
+
+      <label class="поле">
+        <span class="поле-подпись" id="подпись-счёт">Счёт</span>
+        <select id="поле-счёт" class="поле-ввод"></select>
+      </label>
+
+      <label class="поле" id="обёртка-счёт-получатель" hidden>
+        <span class="поле-подпись">Куда</span>
+        <select id="поле-счёт-получатель" class="поле-ввод"></select>
+      </label>
+
+      <div class="поле-пара">
+        <label class="поле">
+          <span class="поле-подпись">Дата</span>
+          <input type="date" id="поле-дата" class="поле-ввод" required>
+        </label>
+        <label class="поле">
+          <span class="поле-подпись">Автор</span>
+          <select id="поле-автор" class="поле-ввод"></select>
+        </label>
+      </div>
+
+      <label class="поле переключатель-статуса">
+        <input type="checkbox" id="поле-план">
+        <span>Это план, деньги ещё не двигались</span>
+      </label>
+
+      <label class="поле">
+        <span class="поле-подпись">Комментарий</span>
+        <input type="text" id="поле-комментарий" class="поле-ввод"
+               placeholder="необязательно" autocomplete="off">
+      </label>
+
+      <p id="форма-ошибка" class="форма-ошибка" hidden></p>
+
+      <div class="форма-кнопки">
+        <button type="button" id="кнопка-удалить" class="кнопка кнопка-опасная" hidden>Удалить</button>
+        <button type="submit" id="кнопка-сохранить" class="кнопка кнопка-главная">Сохранить</button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<!-- Счета -->
+<div id="шторка-счета" class="шторка" hidden>
+  <div class="шторка-фон" data-закрыть></div>
+  <section class="шторка-окно" role="dialog" aria-labelledby="счета-заголовок">
+    <div class="шторка-ручка" aria-hidden="true"></div>
+    <h2 id="счета-заголовок" class="шторка-заголовок">Счета</h2>
+    <div id="список-счетов" class="список-счетов"></div>
+    <p class="пояснение">Накопительные счета не участвуют в расчёте доступных денег:
+      иначе отложенное на квартиру маскирует нехватку на карте.</p>
+  </section>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

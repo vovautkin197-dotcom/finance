@@ -1,0 +1,454 @@
+/*
+ * Оформление Mini App.
+ * Цвета берём из переменных Telegram: приложение должно выглядеть
+ * частью мессенджера и подхватывать светлую и тёмную тему пользователя.
+ */
+
+:root {
+  --фон: var(--tg-theme-bg-color, #ffffff);
+  --фон-вторичный: var(--tg-theme-secondary-bg-color, #f4f4f5);
+  --текст: var(--tg-theme-text-color, #18181b);
+  --текст-тусклый: var(--tg-theme-hint-color, #71717a);
+  --связь: var(--tg-theme-link-color, #2563eb);
+  --кнопка: var(--tg-theme-button-color, #2563eb);
+  --кнопка-текст: var(--tg-theme-button-text-color, #ffffff);
+  --доход: #16a34a;
+  --расход: #dc2626;
+  --радиус: 12px;
+  --отступ: 12px;
+}
+
+/*
+ * На тёмном фоне тёмно-красный и тёмно-зелёный читаются плохо. Telegram
+ * передаёт свою тему переменными, но системную тему WebView отдаёт и сюда,
+ * поэтому осветляем именно цвета сумм — фон и текст остаются от Telegram.
+ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --доход: #4ade80;
+    --расход: #f87171;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/*
+ * Атрибут hidden скрывает элемент правилом display:none из стилей браузера,
+ * а любое собственное правило display его перебивает — шторки с display:flex
+ * оставались на экране всегда. Поэтому здесь !important: это не борьба
+ * со специфичностью, а восстановление поведения самого атрибута.
+ */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--фон);
+  color: var(--текст);
+  font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ---------- состояния загрузки ---------- */
+
+.экран-загрузки, .экран-ошибки {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 70vh;
+  padding: 24px;
+  text-align: center;
+  color: var(--текст-тусклый);
+}
+
+.крутилка {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--фон-вторичный);
+  border-top-color: var(--кнопка);
+  border-radius: 50%;
+  animation: вращение 0.8s linear infinite;
+}
+
+@keyframes вращение { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .крутилка { animation-duration: 2s; }
+}
+
+.экран-ошибки p { color: var(--расход); }
+
+/* ---------- шапка ---------- */
+
+.шапка {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--отступ);
+  padding: var(--отступ);
+}
+
+.сводка { display: flex; flex-direction: column; }
+.сводка-подпись { font-size: 13px; color: var(--текст-тусклый); }
+.сводка-сумма { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+
+.кнопка-иконка {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--радиус);
+  background: var(--фон-вторичный);
+  color: var(--текст);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.кнопка-иконка:active { opacity: 0.7; }
+
+/* ---------- переключение месяцев ---------- */
+
+.месяц-переключатель {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--отступ);
+}
+
+.название-месяца {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.итоги-месяца {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: var(--отступ);
+}
+
+.итог {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--радиус);
+  background: var(--фон-вторичный);
+}
+
+.итог-подпись { font-size: 12px; color: var(--текст-тусклый); }
+.итог strong { font-size: 17px; }
+.итог-доход strong { color: var(--доход); }
+.итог-расход strong { color: var(--расход); }
+.итог-план { font-size: 12px; color: var(--текст-тусклый); }
+
+/* ---------- календарь ---------- */
+
+.дни-недели, .календарь {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  padding: 0 var(--отступ);
+}
+
+.дни-недели {
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--текст-тусклый);
+  text-align: center;
+}
+
+.дни-недели .выходной { color: var(--расход); opacity: 0.7; }
+
+.день {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 62px;
+  padding: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--фон-вторичный);
+  color: var(--текст);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.день:active { opacity: 0.7; }
+.день-пустой { background: transparent; cursor: default; }
+
+.день-число { font-size: 13px; font-weight: 600; }
+.день-другой-месяц { opacity: 0.35; }
+
+.день-сегодня {
+  outline: 2px solid var(--кнопка);
+  outline-offset: -2px;
+}
+
+.день-суммы {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+.день-доход { color: var(--доход); }
+.день-расход { color: var(--расход); }
+/* Плановое бледнее фактического: видно, что деньги ещё не двигались. */
+.день-план { opacity: 0.55; font-style: italic; }
+
+/* ---------- кнопка добавления ---------- */
+
+.кнопка-добавить {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--кнопка);
+  color: var(--кнопка-текст);
+  font-size: 28px;
+  line-height: 1;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.кнопка-добавить:active { transform: scale(0.94); }
+
+/* ---------- шторки ---------- */
+
+.шторка {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+}
+
+.шторка-фон {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.шторка-окно {
+  position: relative;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 8px var(--отступ) calc(20px + env(safe-area-inset-bottom));
+  border-radius: 16px 16px 0 0;
+  background: var(--фон);
+  animation: подъём 0.2s ease-out;
+}
+
+@keyframes подъём { from { transform: translateY(24px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .шторка-окно { animation: none; }
+}
+
+.шторка-ручка {
+  width: 36px;
+  height: 4px;
+  margin: 0 auto 12px;
+  border-radius: 2px;
+  background: var(--текст-тусклый);
+  opacity: 0.3;
+}
+
+.шторка-заголовок {
+  margin: 0 0 var(--отступ);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* ---------- список операций ---------- */
+
+.список-операций { display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--отступ); }
+
+.операция {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--радиус);
+  background: var(--фон-вторичный);
+  color: var(--текст);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.операция:active { opacity: 0.7; }
+.операция-план { border: 1px dashed var(--текст-тусклый); background: transparent; }
+
+.операция-эмодзи { font-size: 22px; }
+
+/* Вложенные span сами по себе текут в одну строку и наезжают на сумму. */
+.операция-текст {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.операция-название {
+  display: block;
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.операция-мелочь {
+  display: block;
+  font-size: 12px;
+  color: var(--текст-тусклый);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.операция-сумма { font-size: 15px; font-weight: 600; white-space: nowrap; }
+.сумма-доход { color: var(--доход); }
+.сумма-расход { color: var(--расход); }
+.сумма-перевод { color: var(--текст-тусклый); }
+
+.пусто { padding: 20px 0; color: var(--текст-тусклый); text-align: center; }
+
+/* ---------- форма ---------- */
+
+.переключатель-типа {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: var(--отступ);
+  border-radius: var(--радиус);
+  background: var(--фон-вторичный);
+}
+
+.тип-кнопка {
+  padding: 9px 4px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--текст-тусклый);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.тип-кнопка.активна {
+  background: var(--фон);
+  color: var(--текст);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.поле { display: block; margin-bottom: 10px; }
+.поле-подпись { display: block; margin-bottom: 4px; font-size: 13px; color: var(--текст-тусклый); }
+
+.поле-ввод {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--фон-вторичный);
+  color: var(--текст);
+  font: inherit;
+  /* 16px обязательны: при меньшем размере iOS увеличивает страницу при фокусе. */
+  font-size: 16px;
+}
+
+.поле-ввод:focus {
+  outline: none;
+  border-color: var(--кнопка);
+}
+
+.поле-сумма { font-size: 24px; font-weight: 600; }
+.поле-пара { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.переключатель-статуса {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--фон-вторичный);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.переключатель-статуса input { width: 20px; height: 20px; margin: 0; }
+
+.форма-ошибка {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(220, 38, 38, 0.12);
+  color: var(--расход);
+  font-size: 14px;
+}
+
+.форма-кнопки { display: flex; gap: 8px; margin-top: 4px; }
+
+.кнопка {
+  padding: 13px 18px;
+  border: 0;
+  border-radius: var(--радиус);
+  background: var(--фон-вторичный);
+  color: var(--текст);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.кнопка:active { opacity: 0.75; }
+.кнопка:disabled { opacity: 0.5; cursor: default; }
+.кнопка-главная { flex: 1; background: var(--кнопка); color: var(--кнопка-текст); font-weight: 600; }
+.кнопка-опасная { color: var(--расход); }
+.кнопка-широкая { width: 100%; }
+
+/* ---------- счета ---------- */
+
+.список-счетов { display: flex; flex-direction: column; gap: 6px; }
+
+.счёт {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--радиус);
+  background: var(--фон-вторичный);
+}
+
+.счёт-имя { flex: 1; }
+.счёт-остаток { font-weight: 600; }
+.счёт-пометка { font-size: 12px; color: var(--текст-тусклый); }
+
+.пояснение {
+  margin: var(--отступ) 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--текст-тусклый);
+}
