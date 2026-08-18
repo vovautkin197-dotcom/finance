@@ -622,7 +622,7 @@ function открытьСчета() {
     if (!с.forecast) {
       var пометка = document.createElement('span');
       пометка.className = 'счёт-пометка';
-      пометка.textContent = ' не в прогнозе';
+      пометка.textContent = ' не в расчёте';
       имя.appendChild(пометка);
     }
     строка.appendChild(имя);
