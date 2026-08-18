@@ -30,7 +30,11 @@
       <span class="сводка-подпись">Доступно</span>
       <strong id="доступно" class="сводка-сумма">—</strong>
     </div>
-    <button type="button" id="кнопка-счетов" class="кнопка-иконка" aria-label="Счета">🏦</button>
+    <div class="кнопки-шапки">
+      <button type="button" id="кнопка-регулярных" class="кнопка-иконка"
+              aria-label="Регулярные платежи">🔁</button>
+      <button type="button" id="кнопка-счетов" class="кнопка-иконка" aria-label="Счета">🏦</button>
+    </div>
   </header>
 
   <nav class="месяц-переключатель">
@@ -149,6 +153,101 @@
     <div id="список-счетов" class="список-счетов"></div>
     <p class="пояснение">Накопительные счета не участвуют в расчёте доступных денег:
       иначе отложенное на квартиру маскирует нехватку на карте.</p>
+  </section>
+</div>
+
+<!-- Регулярные платежи -->
+<div id="шторка-регулярные" class="шторка" hidden>
+  <div class="шторка-фон" data-закрыть></div>
+  <section class="шторка-окно" role="dialog" aria-labelledby="регулярные-заголовок">
+    <div class="шторка-ручка" aria-hidden="true"></div>
+    <h2 id="регулярные-заголовок" class="шторка-заголовок">Регулярные платежи</h2>
+    <div id="список-правил" class="список-операций"></div>
+    <button type="button" id="правило-добавить" class="кнопка кнопка-широкая">
+      Новый регулярный платёж
+    </button>
+    <p class="пояснение">Эти платежи появляются в календаре сами на три месяца
+      вперёд. Изменение правила затрагивает только будущее — уже прошедшие
+      платежи остаются такими, какими были.</p>
+  </section>
+</div>
+
+<!-- Форма регулярного платежа -->
+<div id="шторка-правило" class="шторка" hidden>
+  <div class="шторка-фон" data-закрыть></div>
+  <section class="шторка-окно" role="dialog" aria-labelledby="правило-заголовок">
+    <div class="шторка-ручка" aria-hidden="true"></div>
+    <h2 id="правило-заголовок" class="шторка-заголовок">Регулярный платёж</h2>
+
+    <div class="переключатель-типа" role="tablist">
+      <button type="button" class="тип-правила активна" data-тип="расход" role="tab">Расход</button>
+      <button type="button" class="тип-правила" data-тип="доход" role="tab">Доход</button>
+    </div>
+
+    <form id="форма-правила" novalidate>
+      <label class="поле">
+        <span class="поле-подпись">Название</span>
+        <input type="text" id="правило-название" class="поле-ввод"
+               placeholder="Аренда квартиры" autocomplete="off" required>
+      </label>
+
+      <label class="поле">
+        <span class="поле-подпись">Сумма</span>
+        <input type="text" inputmode="decimal" id="правило-сумма"
+               class="поле-ввод поле-сумма" placeholder="0" autocomplete="off" required>
+      </label>
+
+      <div class="поле-пара">
+        <label class="поле">
+          <span class="поле-подпись">Как часто</span>
+          <select id="правило-период" class="поле-ввод">
+            <option value="ежемесячно">Каждый месяц</option>
+            <option value="раз в 2 месяца">Раз в 2 месяца</option>
+            <option value="раз в 3 месяца">Раз в 3 месяца</option>
+            <option value="раз в 6 месяцев">Раз в полгода</option>
+            <option value="ежегодно">Раз в год</option>
+            <option value="еженедельно">Каждую неделю</option>
+          </select>
+        </label>
+        <label class="поле">
+          <span class="поле-подпись" id="правило-подпись-дня">Какого числа</span>
+          <select id="правило-день" class="поле-ввод"></select>
+        </label>
+      </div>
+
+      <label class="поле">
+        <span class="поле-подпись">Категория</span>
+        <select id="правило-категория" class="поле-ввод"></select>
+      </label>
+
+      <div class="поле-пара">
+        <label class="поле">
+          <span class="поле-подпись">Счёт</span>
+          <select id="правило-счёт" class="поле-ввод"></select>
+        </label>
+        <label class="поле">
+          <span class="поле-подпись">Автор</span>
+          <select id="правило-автор" class="поле-ввод"></select>
+        </label>
+      </div>
+
+      <label class="поле">
+        <span class="поле-подпись">Платить до (необязательно)</span>
+        <input type="date" id="правило-до" class="поле-ввод">
+      </label>
+
+      <label class="поле переключатель-статуса">
+        <input type="checkbox" id="правило-активно" checked>
+        <span>Платёж действует</span>
+      </label>
+
+      <p id="правило-ошибка" class="форма-ошибка" hidden></p>
+
+      <div class="форма-кнопки">
+        <button type="button" id="правило-удалить" class="кнопка кнопка-опасная" hidden>Удалить</button>
+        <button type="submit" id="правило-сохранить" class="кнопка кнопка-главная">Сохранить</button>
+      </div>
+    </form>
   </section>
 </div>
 
