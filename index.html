@@ -43,6 +43,8 @@
     <button type="button" id="месяц-вперёд" class="кнопка-иконка" aria-label="Следующий месяц">›</button>
   </nav>
 
+  <button type="button" id="предупреждение" class="предупреждение" hidden></button>
+
   <div class="итоги-месяца">
     <div class="итог итог-доход">
       <span class="итог-подпись">Доходы</span>
@@ -72,6 +74,7 @@
   <section class="шторка-окно" role="dialog" aria-labelledby="день-заголовок">
     <div class="шторка-ручка" aria-hidden="true"></div>
     <h2 id="день-заголовок" class="шторка-заголовок">—</h2>
+    <p id="день-прогноз" class="день-прогноз" hidden></p>
     <div id="день-операции" class="список-операций"></div>
     <button type="button" id="день-добавить" class="кнопка кнопка-широкая">Добавить операцию</button>
   </section>
