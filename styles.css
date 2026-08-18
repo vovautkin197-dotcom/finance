@@ -127,6 +127,13 @@ body {
   text-transform: capitalize;
 }
 
+/* Пока данные идут, название месяца притухает: нажатие должно давать отклик. */
+.название-месяца.загружается { opacity: 0.4; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .название-месяца { transition: opacity 0.15s ease; }
+}
+
 .итоги-месяца {
   display: grid;
   grid-template-columns: 1fr 1fr;
