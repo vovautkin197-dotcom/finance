@@ -524,6 +524,61 @@ body {
 
 .правило-выключено { opacity: 0.5; }
 
+.подзаголовок {
+  margin: 20px 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--текст-тусклый);
+}
+
+.подзаголовок:first-of-type { margin-top: 0; }
+
+/* Полоса расхода бюджета: видно на глаз, сколько съедено. */
+.полоса-бюджета {
+  height: 4px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--фон);
+}
+
+.полоса-бюджета span {
+  display: block;
+  height: 100%;
+  background: var(--доход);
+}
+
+.полоса-бюджета.много span { background: #f59e0b; }
+.полоса-бюджета.перерасход span { background: var(--расход); }
+
+.набор-категорий { padding: 0; border: 0; }
+
+.флажки-категорий {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.флажок-категории {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 11px;
+  border-radius: 999px;
+  background: var(--фон-вторичный);
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.флажок-категории input { display: none; }
+
+.флажок-категории.выбрана {
+  background: var(--кнопка);
+  color: var(--кнопка-текст);
+}
+
 /* ---------- счета ---------- */
 
 .список-счетов { display: flex; flex-direction: column; gap: 6px; }

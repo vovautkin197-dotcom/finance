@@ -165,14 +165,25 @@
   <div class="шторка-фон" data-закрыть></div>
   <section class="шторка-окно" role="dialog" aria-labelledby="регулярные-заголовок">
     <div class="шторка-ручка" aria-hidden="true"></div>
-    <h2 id="регулярные-заголовок" class="шторка-заголовок">Регулярные платежи</h2>
+    <h2 id="регулярные-заголовок" class="шторка-заголовок">Постоянные расходы</h2>
+
+    <h3 class="подзаголовок">Платежи по расписанию</h3>
     <div id="список-правил" class="список-операций"></div>
     <button type="button" id="правило-добавить" class="кнопка кнопка-широкая">
-      Новый регулярный платёж
+      Новый платёж
     </button>
-    <p class="пояснение">Эти платежи появляются в календаре сами на три месяца
-      вперёд. Изменение правила затрагивает только будущее — уже прошедшие
-      платежи остаются такими, какими были.</p>
+    <p class="пояснение">Появляются в календаре сами на три месяца вперёд.
+      Изменение правила затрагивает только будущее.</p>
+
+    <h3 class="подзаголовок">Бюджеты</h3>
+    <div id="список-бюджетов" class="список-операций"></div>
+    <button type="button" id="бюджет-добавить" class="кнопка кнопка-широкая">
+      Новый бюджет
+    </button>
+    <p class="пояснение">Для трат, которые случаются понемногу и вразнобой:
+      еда, транспорт, мелочи. Бюджет не создаёт операций — он резервирует
+      в прогнозе неизрасходованный остаток и худеет сам по мере трат.
+      Недотраченное в конце периода сгорает.</p>
   </section>
 </div>
 
@@ -250,6 +261,55 @@
       <div class="форма-кнопки">
         <button type="button" id="правило-удалить" class="кнопка кнопка-опасная" hidden>Удалить</button>
         <button type="submit" id="правило-сохранить" class="кнопка кнопка-главная">Сохранить</button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<!-- Форма бюджета -->
+<div id="шторка-бюджет" class="шторка" hidden>
+  <div class="шторка-фон" data-закрыть></div>
+  <section class="шторка-окно" role="dialog" aria-labelledby="бюджет-заголовок">
+    <div class="шторка-ручка" aria-hidden="true"></div>
+    <h2 id="бюджет-заголовок" class="шторка-заголовок">Бюджет</h2>
+
+    <form id="форма-бюджета" novalidate>
+      <label class="поле">
+        <span class="поле-подпись">Название</span>
+        <input type="text" id="бюджет-название" class="поле-ввод"
+               placeholder="Еда и транспорт" autocomplete="off" required>
+      </label>
+
+      <div class="поле-пара">
+        <label class="поле">
+          <span class="поле-подпись">Лимит</span>
+          <input type="text" inputmode="decimal" id="бюджет-лимит"
+                 class="поле-ввод" placeholder="0" autocomplete="off" required>
+        </label>
+        <label class="поле">
+          <span class="поле-подпись">На период</span>
+          <select id="бюджет-период" class="поле-ввод">
+            <option value="неделя">Неделя</option>
+            <option value="месяц">Месяц</option>
+          </select>
+        </label>
+      </div>
+
+      <fieldset class="поле набор-категорий">
+        <legend class="поле-подпись">Какие категории входят</legend>
+        <div id="бюджет-категории" class="флажки-категорий"></div>
+      </fieldset>
+
+      <label class="поле переключатель-статуса">
+        <input type="checkbox" id="бюджет-активен" checked>
+        <span>Бюджет действует</span>
+      </label>
+
+      <p id="бюджет-ошибка" class="форма-ошибка" hidden></p>
+
+      <div class="форма-кнопки">
+        <button type="button" id="бюджет-удалить" class="кнопка кнопка-опасная" hidden>Удалить</button>
+        <button type="submit" id="бюджет-сохранить" class="кнопка кнопка-главная">Сохранить</button>
       </div>
     </form>
   </section>

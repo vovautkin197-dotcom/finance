@@ -182,6 +182,7 @@ function отрисоватьМесяц(данные) {
   данные.days.forEach(function (д) { состояние.дни[д.date] = д; });
   состояние.счета = данные.accounts;
   состояние.прогноз = данные.forecast || null;
+  if (данные.budgets) состояниеБюджетов.список = данные.budgets;
   отрисоватьПредупреждение();
 
   элемент('название-месяца').textContent =
@@ -667,6 +668,8 @@ function открытьРегулярные() {
   список.appendChild(ожидание);
   показать('шторка-регулярные', true);
 
+  отрисоватьБюджеты();
+
   запрос('rules')
     .then(function (данные) {
       состояниеПравил.список = данные.rules;
@@ -918,11 +921,209 @@ function удалитьПравило() {
   else подтвердить(confirm(вопрос));
 }
 
+// ---------- бюджеты ----------
+
+var состояниеБюджетов = { список: [], правим: null };
+
+function отрисоватьБюджеты() {
+  var список = элемент('список-бюджетов');
+  список.textContent = '';
+
+  if (!состояниеБюджетов.список.length) {
+    var пусто = document.createElement('p');
+    пусто.className = 'пусто';
+    пусто.textContent = 'Бюджетов пока нет';
+    список.appendChild(пусто);
+    return;
+  }
+
+  состояниеБюджетов.список.forEach(function (б) {
+    список.appendChild(строкаБюджета(б));
+  });
+}
+
+function строкаБюджета(б) {
+  var кнопка = document.createElement('button');
+  кнопка.type = 'button';
+  кнопка.className = 'операция' + (б.active ? '' : ' правило-выключено');
+
+  var эмодзи = document.createElement('span');
+  эмодзи.className = 'операция-эмодзи';
+  эмодзи.textContent = '🧺';
+  кнопка.appendChild(эмодзи);
+
+  var текст = document.createElement('span');
+  текст.className = 'операция-текст';
+
+  var название = document.createElement('span');
+  название.className = 'операция-название';
+  название.textContent = б.name;
+  текст.appendChild(название);
+
+  var мелочь = document.createElement('span');
+  мелочь.className = 'операция-мелочь мелочь-в-две-строки';
+  мелочь.textContent = б.left >= 0
+    ? 'осталось ' + деньги(б.left) + ' из ' + деньги(б.limit) +
+      ' · ' + (б.period === 'неделя' ? 'на неделю' : 'на месяц')
+    : 'перерасход ' + деньги(-б.left) + ' из ' + деньги(б.limit);
+  текст.appendChild(мелочь);
+
+  // Полоса показывает долю израсходованного — понятнее, чем цифры.
+  var полоса = document.createElement('span');
+  var доля = б.limit > 0 ? Math.min(100, Math.round(б.spent / б.limit * 100)) : 0;
+  полоса.className = 'полоса-бюджета' +
+    (б.left < 0 ? ' перерасход' : (доля >= 75 ? ' много' : ''));
+  var заполнение = document.createElement('span');
+  заполнение.style.width = доля + '%';
+  полоса.appendChild(заполнение);
+  текст.appendChild(полоса);
+
+  кнопка.appendChild(текст);
+
+  var сумма = document.createElement('span');
+  сумма.className = 'операция-сумма ' + (б.left < 0 ? 'сумма-расход' : '');
+  сумма.textContent = деньги(б.left);
+  кнопка.appendChild(сумма);
+
+  кнопка.addEventListener('click', function () { открытьФормуБюджета(б); });
+  return кнопка;
+}
+
+function открытьФормуБюджета(б) {
+  состояниеБюджетов.правим = б;
+  элемент('бюджет-заголовок').textContent = б ? 'Бюджет' : 'Новый бюджет';
+  элемент('бюджет-ошибка').hidden = true;
+  элемент('бюджет-удалить').hidden = !б;
+
+  элемент('бюджет-название').value = б ? б.name : '';
+  элемент('бюджет-лимит').value = б ? б.limit : '';
+  элемент('бюджет-период').value = б ? б.period : 'неделя';
+  элемент('бюджет-активен').checked = б ? б.active : true;
+
+  var выбранные = б
+    ? б.categories.split(',').map(function (к) { return к.trim(); }).filter(Boolean)
+    : [];
+  отрисоватьФлажкиКатегорий(выбранные);
+
+  закрытьШторки();
+  показать('шторка-бюджет', true);
+}
+
+function отрисоватьФлажкиКатегорий(выбранные) {
+  var поле = элемент('бюджет-категории');
+  поле.textContent = '';
+
+  состояние.категории
+    .filter(function (к) { return к.type === 'расход'; })
+    .forEach(function (к) {
+      var метка = document.createElement('label');
+      метка.className = 'флажок-категории' +
+        (выбранные.indexOf(к.name) !== -1 ? ' выбрана' : '');
+
+      var флажок = document.createElement('input');
+      флажок.type = 'checkbox';
+      флажок.value = к.name;
+      флажок.checked = выбранные.indexOf(к.name) !== -1;
+      флажок.addEventListener('change', function () {
+        метка.classList.toggle('выбрана', флажок.checked);
+      });
+
+      метка.appendChild(флажок);
+      метка.appendChild(document.createTextNode((к.emoji || '') + ' ' + к.name));
+      поле.appendChild(метка);
+    });
+}
+
+function выбранныеКатегории() {
+  var список = [];
+  элемент('бюджет-категории').querySelectorAll('input:checked')
+    .forEach(function (ф) { список.push(ф.value); });
+  return список;
+}
+
+function сохранитьБюджет(событие) {
+  событие.preventDefault();
+  var кнопка = элемент('бюджет-сохранить');
+  var ошибка = элемент('бюджет-ошибка');
+  ошибка.hidden = true;
+
+  var лимит = String(элемент('бюджет-лимит').value).replace(',', '.').trim();
+  if (!элемент('бюджет-название').value.trim()) {
+    ошибка.textContent = 'Введите название бюджета.';
+    ошибка.hidden = false;
+    return;
+  }
+  if (!лимит || isNaN(Number(лимит)) || Number(лимит) <= 0) {
+    ошибка.textContent = 'Введите лимит больше нуля.';
+    ошибка.hidden = false;
+    return;
+  }
+
+  var категории = выбранныеКатегории();
+  if (!категории.length) {
+    ошибка.textContent = 'Отметьте хотя бы одну категорию, иначе бюджету ' +
+      'нечего считать.';
+    ошибка.hidden = false;
+    return;
+  }
+
+  var данные = {
+    name: элемент('бюджет-название').value.trim(),
+    limit: Number(лимит),
+    period: элемент('бюджет-период').value,
+    categories: категории.join(', '),
+    active: элемент('бюджет-активен').checked
+  };
+
+  кнопка.disabled = true;
+  кнопка.textContent = 'Сохраняю…';
+
+  var действие = состояниеБюджетов.правим ? 'budgetUpdate' : 'budgetCreate';
+  if (состояниеБюджетов.правим) данные.id = состояниеБюджетов.правим.id;
+
+  запрос(действие, данные)
+    .then(function () {
+      если_есть_отклик();
+      закрытьШторки();
+      // Резервы бюджетов входят в прогноз, поэтому месяц надо перечитать.
+      сброситьКэш();
+      return загрузитьМесяц();
+    })
+    .catch(function (e) {
+      ошибка.textContent = e.message;
+      ошибка.hidden = false;
+    })
+    .then(function () {
+      кнопка.disabled = false;
+      кнопка.textContent = 'Сохранить';
+    });
+}
+
+function удалитьБюджет() {
+  if (!состояниеБюджетов.правим) return;
+  var подтвердить = function (да) {
+    if (!да) return;
+    запрос('budgetDelete', { id: состояниеБюджетов.правим.id })
+      .then(function () {
+        если_есть_отклик();
+        закрытьШторки();
+        сброситьКэш();
+        return загрузитьМесяц();
+      })
+      .catch(function (e) { alert('Не получилось удалить: ' + e.message); });
+  };
+
+  var вопрос = 'Удалить бюджет? Операции останутся, исчезнет только резерв ' +
+    'в прогнозе.';
+  if (tg && tg.showConfirm) tg.showConfirm(вопрос, подтвердить);
+  else подтвердить(confirm(вопрос));
+}
+
 // ---------- загрузка ----------
 
 function закрытьШторки() {
   ['шторка-день', 'шторка-форма', 'шторка-счета',
-   'шторка-регулярные', 'шторка-правило'].forEach(function (id) {
+   'шторка-регулярные', 'шторка-правило', 'шторка-бюджет'].forEach(function (id) {
     элемент(id).hidden = true;
   });
   состояние.правим = null;
@@ -1090,6 +1291,11 @@ document.addEventListener('DOMContentLoaded', function () {
     открытьФормуПравила(null);
   });
   элемент('форма-правила').addEventListener('submit', сохранитьПравило);
+  элемент('бюджет-добавить').addEventListener('click', function () {
+    открытьФормуБюджета(null);
+  });
+  элемент('форма-бюджета').addEventListener('submit', сохранитьБюджет);
+  элемент('бюджет-удалить').addEventListener('click', удалитьБюджет);
   элемент('правило-удалить').addEventListener('click', удалитьПравило);
   элемент('правило-период').addEventListener('change', function () {
     запомнитьДень();
